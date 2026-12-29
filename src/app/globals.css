@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Warm neutrals with an orange brand.
+ * - canvas: the app's frame (header, sidebar) and page background; background: raised surfaces
+ *   (cards, inputs, popups). Cards sit on the canvas with `card-border` and `shadow-card`.
+ * - nav-hover / nav-active: rows on the canvas (sidebar links, header icons, settings menu).
+ * - primary: buttons and form controls (white text passes WCAG AA on it). Which tab or period is
+ *   chosen shows in neutral grey (nav-active), and data marks use the chart colours.
+ * - brand: the brighter logo/accent orange, for marks and highlights (not for text).
+ *
+ * Each colour means one thing, so a new use has to fit one of these:
+ *   orange (primary) you can click it      green (success)  money coming in, on track
+ *   red (destructive) fix this             amber (warning)  keep an eye on it
+ * Everything else is neutral. Category colours are for charts only, and leave out those hues.
+ */
+/* `.light` and `.dark` also set a theme for one part of a page, such as a preview of it. */
+:root,
+.light {
+  --canvas: oklch(0.968 0.006 75);
+  --card-border: oklch(0.21 0.012 55 / 6%);
+  --nav-hover: oklch(0.21 0.012 55 / 4.5%);
+  --nav-active: oklch(0.21 0.012 55 / 7.5%);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.012 55);
+  --muted: oklch(0.965 0.006 75);
+  --muted-foreground: oklch(0.52 0.012 65);
+  --border: oklch(0.915 0.008 75);
+  --input: oklch(0.87 0.01 75);
+  --ring: oklch(0.66 0.15 44);
+  --primary: oklch(0.56 0.15 42);
+  --primary-foreground: oklch(1 0 0);
+  --brand: oklch(0.68 0.16 44);
+  /* The icon of the current page in the menus: a stronger orange than the buttons. */
+  --nav-icon-active: oklch(0.58 0.18 42);
+  --accent: oklch(0.96 0.008 70);
+  --accent-foreground: oklch(0.21 0.012 55);
+  --destructive: oklch(0.53 0.17 27);
+  --success: oklch(0.5 0.095 152);
+  --warning: oklch(0.51 0.11 70);
+  /* The same amber for bars, where it doesn't have to be read as text. */
+  --warning-fill: oklch(0.68 0.13 72);
+  /* Data marks (bars, lines). Orange is for things to click, so data is not orange:
+     chart-1 spending and single series (blue), chart-2 income (green). */
+  --chart-1: #4377bd;
+  --chart-2: #3f8f5f;
+  /* Categorical: one hue per category or group, used in this order. Checked for colour blindness
+     between neighbouring slots; charts always name each mark too. */
+  --cat-1: #6588d0;
+  --cat-2: #6b7416;
+  --cat-3: #26a8cf;
+  --cat-4: #7c8c27;
+  --cat-5: #2860a7;
+  --cat-6: #974d6f;
+  --cat-7: #21a99e;
+  --cat-8: #6f5292;
+  --cat-9: #c99323;
+  --cat-10: #a2589e;
+  --cat-11: #ad760a;
+  --cat-12: #9d8dd9;
+  --cat-other: #b5ada4;
+  /* Income categories: shades of the income green; the first is chart-2 itself. */
+  --income-1: #3f8f5f;
+  --income-2: #72b48a;
+  --income-3: #27633f;
+  --income-4: #a8d1b6;
+  --income-5: #3f9189;
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.012 55);
+}
+
+/* Dark mode is class-based (next-themes toggles `.dark` on <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Folded sidebar: `data-sidebar="collapsed"` on <html>, set before paint (see layout/sidebar-state). */
+@custom-variant collapsed (&:where([data-sidebar="collapsed"] *));
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: oklch(0.185 0.004 60);
+  --card-border: oklch(1 0 0 / 7%);
+  --nav-hover: oklch(1 0 0 / 5%);
+  --nav-active: oklch(1 0 0 / 9%);
+  --background: oklch(0.23 0.005 60);
+  --foreground: oklch(0.94 0.004 75);
+  --muted: oklch(0.275 0.006 60);
+  --muted-foreground: oklch(0.72 0.01 70);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.73 0.13 52);
+  --primary: oklch(0.73 0.13 52);
+  --primary-foreground: oklch(0.2 0.02 45);
+  --brand: oklch(0.73 0.13 52);
+  --nav-icon-active: oklch(0.72 0.17 50);
+  --accent: oklch(0.3 0.007 60);
+  --accent-foreground: oklch(0.94 0.004 75);
+  --destructive: oklch(0.71 0.12 25);
+  --success: oklch(0.76 0.09 153);
+  --warning: oklch(0.81 0.1 80);
+  --warning-fill: oklch(0.81 0.1 80);
+  --chart-1: #6a9fd8;
+  --chart-2: #6fae82;
+  --cat-1: #6a90de;
+  --cat-2: #818a3d;
+  --cat-3: #3ba2c5;
+  --cat-4: #93a447;
+  --cat-5: #4173b6;
+  --cat-6: #ae537d;
+  --cat-7: #06afa4;
+  --cat-8: #7b5aa4;
+  --cat-9: #8e6400;
+  --cat-10: #aa70a5;
+  --cat-11: #be8e46;
+  --cat-12: #8571c8;
+  --cat-other: #6b655e;
+  /* Income categories: shades of the income green; the first is chart-2 itself. */
+  --income-1: #6fae82;
+  --income-2: #9bcaa9;
+  --income-3: #46805d;
+  --income-4: #c2e0cb;
+  --income-5: #56a59b;
+  --popover: oklch(0.255 0.006 60);
+  --popover-foreground: oklch(0.94 0.004 75);
+}
+
+@theme {
+  /* Cards on the canvas: a soft lift instead of a hard outline. */
+  --shadow-card: 0 1px 2px oklch(0.21 0.012 55 / 4%), 0 2px 12px oklch(0.21 0.012 55 / 4%);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-card-border: var(--card-border);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-active: var(--nav-active);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-nav-icon-active: var(--nav-icon-active);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-fill: var(--warning-fill);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
+  --color-cat-5: var(--cat-5);
+  --color-cat-6: var(--cat-6);
+  --color-cat-7: var(--cat-7);
+  --color-cat-8: var(--cat-8);
+  --color-cat-9: var(--cat-9);
+  --color-cat-10: var(--cat-10);
+  --color-cat-11: var(--cat-11);
+  --color-cat-12: var(--cat-12);
+  --color-cat-other: var(--cat-other);
+  --color-income-1: var(--income-1);
+  --color-income-2: var(--income-2);
+  --color-income-3: var(--income-3);
+  --color-income-4: var(--income-4);
+  --color-income-5: var(--income-5);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* See `components/fit.tsx`. Without a width nothing changes. Below a readable size the figure
+   goes over two lines instead. */
+@utility fit-figure {
+  container-type: inline-size;
+
+  & * {
+    font-size: min(1em, max(0.6875rem, calc(100cqi / var(--ems, 1))));
+    overflow-wrap: anywhere;
+    white-space: normal !important;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  /* Pages that scroll and pages that don't are equally wide, so nothing jumps between them. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--brand) 28%, transparent);
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--foreground);
+    font-family: var(--font-sans), system-ui, sans-serif;
+  }
+}
+
+/*
+ * Smooth theme change: the toggle adds `.theme-transition` to <html> for ~400ms so every
+ * element cross-fades its colours. Popups (which animate with data-*-style) and the
+ * toggle's own icons keep their own transitions.
+ */
+html.theme-transition *:not([data-theme-icon], [data-starting-style], [data-ending-style]),
+html.theme-transition *:not([data-theme-icon], [data-starting-style], [data-ending-style])::before,
+html.theme-transition *:not([data-theme-icon], [data-starting-style], [data-ending-style])::after {
+  transition:
+    background-color 350ms ease,
+    border-color 350ms ease,
+    color 350ms ease,
+    fill 350ms ease,
+    stroke 350ms ease,
+    box-shadow 350ms ease !important;
+}
+
+/* Creates a stacking context so Base UI popups always render above the page. */
+#app-root {
+  isolation: isolate;
+}
+
+/* The dashboard grid while editing: the drop target and resize corner follow the theme. */
+.react-grid-layout .react-grid-item.react-grid-placeholder {
+  background: var(--primary);
+  border-radius: 0.75rem;
+}
+.react-grid-layout .react-grid-item > .react-resizable-handle {
+  z-index: 10;
+  opacity: 1;
+}
+.react-grid-layout .react-grid-item > .react-resizable-handle::after {
+  width: 8px;
+  height: 8px;
+  border-color: var(--primary);
+}

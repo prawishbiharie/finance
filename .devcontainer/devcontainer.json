@@ -1,0 +1,39 @@
+{
+  "name": "finance",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-trixie",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": false,
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+
+  // Keeps Linux node_modules apart from the ones on macOS
+  "mounts": [
+    "source=${devcontainerId}-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+
+  "runArgs": ["--name", "finance-dev"],
+  "remoteUser": "node",
+
+  "postCreateCommand": "sudo chown node:node node_modules && npm install && if [ ! -f .env.local ]; then cp .env.example .env.local; fi",
+  "postStartCommand": "npm run services:up",
+
+  "forwardPorts": [3000, 5432, 9001],
+  "portsAttributes": {
+    "3000": { "label": "app", "requireLocalPort": true },
+    "5432": { "label": "postgres" },
+    "9001": { "label": "minio console" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer",
+        "ms-azuretools.vscode-containers"
+      ]
+    }
+  }
+}
